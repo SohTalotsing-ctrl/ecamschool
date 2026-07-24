@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Camschool Regional Sync</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏫</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <button id="theme-toggle" class="theme-toggle" type="button" title="Basculer le thème"
+                aria-label="Passer en thème sombre">
+                <span class="theme-icon-sun">☀️</span>
+                <span class="theme-icon-moon">🌙</span>
+            </button>
+            <h1><span class="seal">🏫</span> E-Camschool Regional Sync</h1>
+            <p>Délégation Régionale du Centre - Synchronisation des données</p>
+        </header>
+
+        <nav>
+            <button class="tab-button active" data-tab="users">👥 Utilisateurs</button>
+            <button class="tab-button" data-tab="establishments">🏛️ Établissements</button>
+            <button class="tab-button" data-tab="matrices">📊 Données en attente</button>
+            <button class="tab-button" data-tab="dashboard">📈 Tableau de bord</button>
+            <button class="tab-button" data-tab="prediction">🔮 Prédiction</button>
+        </nav>
+
+
+        <!-- ============================================================ -->
+        <!-- ONGLET UTILISATEURS                                            -->
+        <!-- ============================================================ -->
+        <div id="users-tab" class="tab-content active">
+            <div class="card">
+                <h2>➕ Créer un utilisateur</h2>
+                <form id="create-user-form">
+                    <!-- Champ caché pour le mode édition -->
+                    <input type="hidden" id="user-editing-id" value="">
+
+                    <div class="form-group">
+                        <label>Nom d'utilisateur *</label>
+                        <input type="text" id="username" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email *</label>
+                        <input type="email" id="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Mot de passe *</label>
+                        <input type="password" id="password" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Nom complet *</label>
+                        <input type="text" id="fullName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Rôle *</label>
+                        <select id="role">
+                            <option value="ADMIN">ADMIN</option>
+                            <option value="DELEGUE">DÉLÉGUÉ</option>
+                            <option value="CHEF_ETABLISSEMENT">CHEF D'ÉTABLISSEMENT</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Région *</label>
+                        <input type="text" id="delegationRegion" value="CENTRE" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Département</label>
+                        <input type="text" id="department" value="Mfoundi">
+                    </div>
+                    <!-- ID sur le bouton pour changer le texte en mode édition -->
+                    <button type="submit" class="btn-primary" id="user-submit-btn">Créer l'utilisateur</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>📋 Liste des utilisateurs</h2>
+                <div id="users-list" class="data-list">
+                    <div class="loading">⏳ Chargement des utilisateurs...</div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- ============================================================ -->
+        <!-- ONGLET ÉTABLISSEMENTS                                          -->
+        <!-- ============================================================ -->
+        <div id="establishments-tab" class="tab-content">
+            <div class="card">
+                <h2>➕ Créer un établissement</h2>
+                <form id="create-establishment-form">
+                    <!-- Champ caché pour le mode édition -->
+                    <input type="hidden" id="establishment-editing-id" value="">
+
+                    <div class="form-group">
+                        <label>Code *</label>
+                        <input type="text" id="code" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Nom *</label>
+                        <input type="text" id="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Ville *</label>
+                        <input type="text" id="city" value="Yaoundé" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Département *</label>
+                        <input type="text" id="dept" value="Mfoundi" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Région *</label>
+                        <input type="text" id="region" value="CENTRE" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Type *</label>
+                        <select id="type">
+                            <option value="PUBLIC">PUBLIC</option>
+                            <option value="PRIVATE">PRIVÉ</option>
+                        </select>
+                    </div>
+                    <!-- ID sur le bouton pour changer le texte en mode édition -->
+                    <button type="submit" class="btn-primary" id="establishment-submit-btn">Créer
+                        l'établissement</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>📋 Liste des établissements</h2>
+                <div id="establishments-list" class="data-list">
+                    <div class="loading">⏳ Chargement des établissements...</div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- ============================================================ -->
+        <!-- ONGLET DONNÉES EN ATTENTE                                     -->
+        <!-- ============================================================ -->
+        <div id="matrices-tab" class="tab-content">
+            <div class="card">
+                <h2 id="matrix-form-title">➕ Ajouter des données</h2>
+                <form id="create-matrix-form">
+                    <!-- Champs cachés pour le mode édition -->
+                    <input type="hidden" id="editingId" value="">
+                    <input type="hidden" id="editingLocalId" value="">
+
+                    <div class="form-group">
+                        <label>Client Key *</label>
+                        <input type="text" id="clientKey" placeholder="ex: client_001" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Type de données *</label>
+                        <select id="dataType">
+                            <option value="TEACHER_NEED">Besoins enseignants</option>
+                            <option value="SCHOOL_STATS">Statistiques élèves</option>
+                            <option value="TEACHER_BALANCE">Équilibre enseignants</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Données (format JSON) *</label>
+                        <textarea id="dataValue" rows="4"
+                            required>{"teacher": "Jean Paul", "subject": "Mathematics", "deficit": 2}</textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>ID Utilisateur *</label>
+                        <input type="number" id="userId" placeholder="ID de l'utilisateur" required>
+                    </div>
+                    <div class="form-group">
+                        <label>ID Établissement *</label>
+                        <input type="number" id="establishmentId" placeholder="ID de l'établissement" required>
+                    </div>
+                    <button type="submit" class="btn-primary" id="matrix-submit-btn">Ajouter la donnée</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>📊 Données en attente de synchronisation</h2>
+                <div id="matrices-list" class="data-list">
+                    <div class="loading">⏳ Chargement des données...</div>
+                </div>
+            </div>
+        </div>
+        <!-- ============================================================ -->
+        <!-- ONGLET PRÉDICTION                                             -->
+        <!-- ============================================================ -->
+        <div id="prediction-tab" class="tab-content">
+            <h2>🔮 Prédiction simplifiée</h2>
+            <p>Chargez vos données, choisissez ce que vous voulez prédire, et obtenez des résultats.</p>
+
+            <!-- Étapes -->
+            <div class="card">
+                <h3>📋 Étapes à suivre</h3>
+                <div class="steps">
+                    <div class="step" id="pred-step1">
+                        <div class="number">1</div>
+                        <div class="label">Charger les données</div>
+                    </div>
+                    <div class="step" id="pred-step2">
+                        <div class="number">2</div>
+                        <div class="label">Choisir la cible</div>
+                    </div>
+                    <div class="step" id="pred-step3">
+                        <div class="number">3</div>
+                        <div class="label">Analyser</div>
+                    </div>
+                    <div class="step" id="pred-step4">
+                        <div class="number">4</div>
+                        <div class="label">Prédire</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contrôles -->
+            <div class="card">
+                <h3>🎮 Contrôle</h3>
+
+                <div class="form-group">
+                    <label>📂 Fichier de données :</label>
+                    <select id="pred-dataFile">
+                        <option value="__server__">Serveur (données réelles)</option>
+                        <option value="uds-server/enseignements_classification.json">Enseignements (classification)
+                        </option>
+                        <option value="uds-server/enseignements_train.json">Enseignements (régression)</option>
+                    </select>
+                    <button class="btn btn-primary" id="pred-btn-step1">1. Charger</button>
+                </div>
+
+                <div class="form-group">
+                    <label>🎯 Colonne à prédire :</label>
+                    <select id="pred-targetCol">
+                        <option value="">(Sélectionnez)</option>
+                    </select>
+                    <button class="btn btn-primary" id="pred-btn-step2">2. Choisir</button>
+                </div>
+
+                <div class="form-group">
+                    <label>⚙️ Options avancées :</label>
+                    <label style="min-width:auto;">Arbres :</label>
+                    <input type="number" id="pred-nTrees" value="20" min="5" max="100" style="max-width:70px;">
+                    <label style="min-width:auto;">Profondeur :</label>
+                    <input type="number" id="pred-maxDepth" value="8" min="3" max="20" style="max-width:70px;">
+                    <label style="min-width:auto;">Plis (K) :</label>
+                    <input type="number" id="pred-kFold" value="5" min="2" max="10" style="max-width:60px;">
+                </div>
+                <div class="form-group">
+                    <label> Nom du modèle :</label>
+                    <input type="text" id="pred-model-name" value="modele_par_defaut"
+                        style="flex:1; min-width:150px;" />
+                    <button class="btn btn-info" id="pred-btn-list-models">📋 Lister les modèles</button>
+                </div>
+
+                <div>
+                    <button class="btn btn-success" id="pred-btn-step3">3. Analyser</button>
+                    <button class="btn btn-warning" id="pred-btn-step4">4. Prédire</button>
+                    <button class="btn btn-danger" id="pred-btn-retrain">🔄 Ré-entraîner</button>
+                    <button class="btn btn-info" id="pred-btn-load-model">💾 Charger le modèle sauvegardé</button>
+                    <button class="btn btn-danger" id="pred-btn-delete-model">🗑️ Supprimer le modèle stocké</button>
+                    <div
+                        style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;border-top:1px solid #ddd;padding-top:10px;">
+                        <button class="btn btn-info" id="pred-btn-charts">📊 Voir les graphiques</button>
+                        <button class="btn btn-purple pred-btn-tree" data-tree="0">🌳 Arbre 1</button>
+                        <button class="btn btn-purple pred-btn-tree" data-tree="1">🌳 Arbre 2</button>
+                        <button class="btn btn-purple pred-btn-tree" data-tree="2">🌳 Arbre 3</button>
+                        <button class="btn btn-success" id="pred-btn-all-trees">🌲 Tous les arbres</button>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top:15px;border-top:1px solid #ddd;padding-top:15px;">
+                    <label>🔮 Saisir les valeurs à prédire :</label>
+                    <div id="pred-predictionInputs" style="display:flex;flex-wrap:wrap;gap:10px;flex:1;">
+                        <span style="color:#888;">(Chargez les données d'abord)</span>
+                    </div>
+                </div>
+
+                <!-- PHASE 3 : SLIDERS POUR PRÉDICTION SIMPLIFIÉE -->
+                <div class="form-group"
+                    style="margin-top:15px;border-top:1px solid #ddd;padding-top:15px;display:block;">
+                    <label style="display:block;margin-bottom:10px;">🎛️ Prédiction simplifiée (avec sliders)</label>
+                    <div id="pred-sliderContainer" style="display:none;">
+                        <div id="pred-sliderInputs" style="display:flex;flex-wrap:wrap;gap:15px;"></div>
+                        <div style="margin-top:10px;">
+                            <button class="btn btn-success" id="pred-btn-slider-predict">🔮 Prédire avec les
+                                sliders</button>
+                        </div>
+                        <div id="pred-sliderResult" style="margin-top:10px;"></div>
+                    </div>
+                    <div id="pred-sliderPlaceholder" style="color:#888;font-style:italic;">(Analysez les données d'abord
+                        pour voir les sliders)</div>
+                </div>
+            </div>
+
+            <!-- LOGS -->
+            <div class="card">
+                <h3>📋 Journal</h3>
+                <div id="pred-logArea" class="log-area">📌 En attente d'action...</div>
+            </div>
+
+            <!-- RÉSULTATS -->
+            <div class="card">
+                <h3>📊 Résultats</h3>
+                <div id="pred-resultsArea">
+                    <p>Aucun résultat pour l'instant. Suivez les étapes ci-dessus.</p>
+                </div>
+            </div>
+
+            <!-- PRÉDICTION -->
+            <div class="card">
+                <h3>🔮 Résultat de la prédiction</h3>
+                <div id="pred-predictionArea">
+                    <p>Aucune prédiction effectuée.</p>
+                </div>
+            </div>
+
+            <!-- ============================================================ -->
+            <!-- GRAPHIQUES AVEC D3.JS                                        -->
+            <!-- ============================================================ -->
+            <div class="card" id="pred-chartsSection" style="display:none;">
+                <h3>📊 Visualisation des données</h3>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+                    <div>
+                        <div id="pred-pieChart"
+                            style="background:white;border-radius:8px;padding:10px;border:1px solid #eee;"></div>
+                    </div>
+                    <div>
+                        <div id="pred-barChart"
+                            style="background:white;border-radius:8px;padding:10px;border:1px solid #eee;"></div>
+                    </div>
+                    <div>
+                        <div id="pred-histogramChart"
+                            style="background:white;border-radius:8px;padding:10px;border:1px solid #eee;"></div>
+                    </div>
+                    <div>
+                        <div id="pred-scatterChart"
+                            style="background:white;border-radius:8px;padding:10px;border:1px solid #eee;"></div>
+                    </div>
+                </div>
+            </div>
+            <!-- Bouton Aperçu des données -->
+            <button id="pred-btn-preview" class="pred-btn" style="margin-right:10px;">📋 Aperçu des données</button>
+            <div id="pred-dataPreview"
+                style="margin-top:10px; max-height:300px; overflow:auto; border:1px solid #ddd; padding:8px; display:none; background:#f9f9f9;">
+            </div>
+
+            <!-- Arbre de décision -->
+            <div class="card" id="pred-treeSection" style="display:none;">
+                <h3>🌳 Arbre de décision</h3>
+                <div style="display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
+                    <button class="btn btn-primary pred-btn-tree" data-tree="0">Arbre 1</button>
+                    <button class="btn btn-primary pred-btn-tree" data-tree="1">Arbre 2</button>
+                    <button class="btn btn-primary pred-btn-tree" data-tree="2">Arbre 3</button>
+                    <button class="btn btn-success" id="pred-btn-all-trees">🌲 Tous les arbres</button>
+                </div>
+                <div id="pred-treeContainer"
+                    style="background:white;border-radius:8px;padding:10px;border:1px solid #eee;min-height:500px;">
+                    <p style="color:#888;text-align:center;padding:40px;">Cliquez sur un arbre pour le visualiser.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- SECTION TABLEAU DE BORD -->
+        <!-- ============================================================ -->
+        <section id="dashboard-tab" class="tab-content">
+            <h2>📈 Tableau de bord - Matrices</h2>
+
+            <!-- Message d'information -->
+            <div id="dashboard-message" class="message" style="display:none;"></div>
+
+            <!-- Cartes KPI -->
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-icon">👤</div>
+                    <div class="kpi-value" id="kpi-users">0</div>
+                    <div class="kpi-label">Utilisateurs</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon">🏛️</div>
+                    <div class="kpi-value" id="kpi-establishments">0</div>
+                    <div class="kpi-label">Établissements</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon">📚</div>
+                    <div class="kpi-value" id="kpi-enseignements">0</div>
+                    <div class="kpi-label">Enseignements</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon">⏳</div>
+                    <div class="kpi-value" id="kpi-pending">0</div>
+                    <div class="kpi-label">En attente de sync</div>
+                </div>
+            </div>
+
+            <!-- Contrôles globaux -->
+            <div class="dashboard-controls">
+                <button id="refresh-dashboard" class="btn-refresh">🔄 Rafraîchir</button>
+                <button id="export-all-excel" class="btn-export-all">📥 Exporter tout en Excel</button>
+                <span id="dashboard-badge" class="badge">3 matrices</span>
+            </div>
+
+            <!-- ============================================================ -->
+            <!-- MATRICE USERS -->
+            <!-- ============================================================ -->
+            <div class="matrix-section">
+                <div class="matrix-header">
+                    <h3>👤 Matrice Utilisateurs</h3>
+                    <div class="matrix-controls">
+                        <input type="text" class="matrix-filter" data-matrix="users" placeholder="🔍 Filtrer..." />
+                        <select class="matrix-groupby" data-matrix="users">
+                            <option value="">Aucun regroupement</option>
+                            <option value="role">Regrouper par rôle</option>
+                            <option value="delegationRegion">Regrouper par région</option>
+                            <option value="department">Regrouper par département</option>
+                        </select>
+                        <button class="btn-export-matrix" data-matrix="users">📥 Exporter</button>
+                        <span class="matrix-count" data-matrix="users">0 lignes</span>
+                    </div>
+                </div>
+                <div class="matrix-container">
+                    <table id="matrix-users" class="matrix-table">
+                        <thead>
+                            <tr>
+                                <th data-col="id">ID</th>
+                                <th data-col="username">Nom d'utilisateur</th>
+                                <th data-col="fullName">Nom complet</th>
+                                <th data-col="email">Email</th>
+                                <th data-col="role">Rôle</th>
+                                <th data-col="delegationRegion">Région</th>
+                                <th data-col="department">Département</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Les données seront chargées par JavaScript -->
+                            <tr>
+                                <td colspan="7" class="loading">Chargement...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ============================================================ -->
+            <!-- MATRICE ESTABLISHMENTS -->
+            <!-- ============================================================ -->
+            <div class="matrix-section">
+                <div class="matrix-header">
+                    <h3>🏛️ Matrice Établissements</h3>
+                    <div class="matrix-controls">
+                        <input type="text" class="matrix-filter" data-matrix="establishments"
+                            placeholder="🔍 Filtrer..." />
+                        <select class="matrix-groupby" data-matrix="establishments">
+                            <option value="">Aucun regroupement</option>
+                            <option value="type">Regrouper par type</option>
+                            <option value="city">Regrouper par ville</option>
+                            <option value="delegationRegion">Regrouper par région</option>
+                            <option value="department">Regrouper par département</option>
+                        </select>
+                        <button class="btn-export-matrix" data-matrix="establishments">📥 Exporter</button>
+                        <span class="matrix-count" data-matrix="establishments">0 lignes</span>
+                    </div>
+                </div>
+                <div class="matrix-container">
+                    <table id="matrix-establishments" class="matrix-table">
+                        <thead>
+                            <tr>
+                                <th data-col="id">ID</th>
+                                <th data-col="code">Code</th>
+                                <th data-col="name">Nom</th>
+                                <th data-col="city">Ville</th>
+                                <th data-col="type">Type</th>
+                                <th data-col="delegationRegion">Région</th>
+                                <th data-col="department">Département</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="7" class="loading">Chargement...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ============================================================ -->
+            <!-- MATRICE ENSEIGNEMENTS -->
+            <!-- ============================================================ -->
+            <div class="matrix-section">
+                <div class="matrix-header">
+                    <h3>📚 Matrice Enseignements</h3>
+                    <div class="matrix-controls">
+                        <input type="text" class="matrix-filter" data-matrix="enseignements"
+                            placeholder="🔍 Filtrer..." />
+                        <select class="matrix-groupby" data-matrix="enseignements">
+                            <option value="">Aucun regroupement</option>
+                            <option value="regime">Regrouper par régime</option>
+                            <option value="portee">Regrouper par portée</option>
+                            <option value="anneeAcad">Regrouper par année</option>
+                        </select>
+                        <button class="btn-export-matrix" data-matrix="enseignements">📥 Exporter</button>
+                        <span class="matrix-count" data-matrix="enseignements">0 lignes</span>
+                    </div>
+                </div>
+                <div class="matrix-container">
+                    <table id="matrix-enseignements" class="matrix-table">
+                        <thead>
+                            <tr>
+                                <th data-col="id">ID</th>
+                                <th data-col="idEnseignant">ID Enseignant</th>
+                                <th data-col="idDiscipline">ID Discipline</th>
+                                <th data-col="idClasse">ID Classe</th>
+                                <th data-col="regime">Régime</th>
+                                <th data-col="nbreHeures">Nb Heures</th>
+                                <th data-col="nbreHeuresTP">Nb Heures TP</th>
+                                <th data-col="anneeAcad">Année</th>
+                                <th data-col="portee">Portée</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="9" class="loading">Chargement...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+        <div id="message" class="message"></div>
+        <div id="sync-badge"
+            style="display:none; background:#f59e0b; color:white; padding:8px 16px; border-radius:6px; margin:8px 0; font-size:14px; text-align:center;">
+            ⏳ données en attente de synchronisation
+        </div>
+    </div>
+
+    <!-- ÉTAPE 1 : jQuery (déjà présent dans le projet) -->
+    <script src="js/jquery.js"></script>
+
+    <!-- ÉTAPE 2 : Le framework de base (existant, inchangé) -->
+    <script src="js/tools-3.5.js"></script>
+
+    <!-- ÉTAPE 3 : Matrice et stats (existant, inchangé) -->
+    <script src="js/tools-3.5.library.stats.matrice.js"></script>
+
+    <!-- ÉTAPE 4 : Container matrice (existant, inchangé) -->
+    <script src="js/tools-3.5.library.Container_mat.js"></script>
+
+    <!-- ÉTAPE 5 : DAOContainer (existant, inchangé) -->
+    <script src="js/tools-3.5.library.DAOContainer.js"></script>
+
+    <script src="js/tools-3.5.library.IDBManager.js"></script>
+    <script src="js/tools-3.5.library.IDBManager.test.js"></script>
+    <script src="js/tools-3.5.AppLib.js"></script>
+    <script src="js/tools-3.5.controller.js"></script>
+    <script src="js/xlsx.full.min.js"></script>
+    <script src="js/FileSaver.min.js"></script>
+    <!-- Prédiction -->
+    <script src="js/tools-3.5.library.Analyser.js"></script>
+    <script src="js/tools-3.5.library.Tree.js"></script>
+    <script src="js/tools-3.5.library.RandomForest.js"></script>
+    <script src="js/tools-3.5.library.ObjectAnalyser.js"></script>
+    <script src="js/tools-3.5.library.MatriceExtension.js"></script>
+    <script src="js/tools-3.5.library.Predictor.js"></script>
+    <script src="js/tools-3.5.library.Visualizer.js"></script>
+    <script src="js/ml-data-source.js"></script>
+    <script src="js/ml-model-idb-store.js"></script>
+    <script src="js/prediction-tab-controller.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/ui-enhancements.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            let app = new tools.Applications.Frontend.FrontendApplication();
+            app.run();
+        });
+    </script>
+
+</body>
+
+</html>
